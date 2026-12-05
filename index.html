@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🍕 Пицца-Слоты v3.1 - Пиццерия Данияр Пепперони</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍕 Пицца-Слоты v3.6 — Мини-игры</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <main class="app">
-
-        <header class="topbar">
-            <dl class="topbar-item">
-                <dt class="tb-label">Баланс</dt>
-                <dd class="tb-value" id="coinsTop">50</dd>
-            </dl>
-            <dl class="topbar-item">
+  <main class="app">
+    <!-- БАЛАНС СВЕРХУ -->
+    <header class="topbar">
+      <dl class="topbar-item">
+        <dt class="tb-label">Баланс</dt>
+        <dd class="tb-value" id="coinsTop">50</dd>
+      </dl>
+      <dl class="topbar-item">
         <dt class="tb-label">Пицц</dt>
         <dd class="tb-value" id="pizzasTop">0</dd>
       </dl>
@@ -23,24 +23,35 @@
         <dt class="tb-label">Джекпоты</dt>
         <dd class="tb-value" id="jackpotsTop">0</dd>
       </dl>
-        </header>
-         <!-- ==================== ВКЛАДКИ ==================== -->
+    </header>
+
+    <!-- ВКЛАДКИ -->
     <nav class="tabs" aria-label="Разделы игры">
       <menu>
-        <li><button class="tab active" data-tab="slots" aria-current="page">🎰 Слоты</button></li>
+        <li><button class="tab active" data-tab="cases">🎰 Кейсы</button></li>
         <li><button class="tab" data-tab="craft">👨‍🍳 Крафт</button></li>
         <li><button class="tab" data-tab="shop">🛒 Магазин</button></li>
         <li><button class="tab" data-tab="inventory">🎒 Инвентарь</button></li>
+        <li><button class="tab" data-tab="minigames">🎮 Мини-игры</button></li> <!-- НОВАЯ ВКЛАДКА -->
         <li><button class="tab" data-tab="records">🏆 Рекорды</button></li>
       </menu>
     </nav>
 
-    <!-- ==================== СЛОТЫ ==================== -->
-    <section class="panel active" id="panel-slots" aria-labelledby="slots-title">
+    <!-- ПАНЕЛЬ 1: ВЫБОР КЕЙСОВ -->
+    <section class="panel active" id="panel-cases">
+      <article class="card">
+        <h2>Выбери кейс для прокрутки</h2>
+        <p class="hint">Каждый кейс дает свои ингредиенты</p>
+        <div class="cases-grid" id="casesGrid"></div>
+      </article>
+    </section>
+
+    <!-- ПАНЕЛЬ 2: САМ СЛОТ -->
+    <section class="panel" id="panel-slots" hidden>
       <article class="machine">
         <header class="header">
           <h1 id="slots-title">🍕 ПИЦЦА-СЛОТЫ 🍕</h1>
-          <p>Крути — выбивай топпинги для пицц!</p>
+          <p id="currentCaseName">Крути — выбивай топпинги!</p>
         </header>
 
         <figure class="case-wrapper">
@@ -56,35 +67,31 @@
           <button id="soundBtn" type="button" title="Звук" aria-pressed="true">🔊</button>
         </form>
 
+        <button id="backToCasesBtn" class="small-btn" style="margin-top:10px;">🔙 Назад к кейсам</button>
+
         <output class="free-timer" id="freeTimer" aria-live="polite">🎁 Бесплатные спины через 30:00</output>
-
         <output class="message" id="message" aria-live="polite">Нажми «КРУТИТЬ» и поймай топпинги!</output>
-
         <ul class="prizes" id="prizesList"></ul>
       </article>
     </section>
 
-    <!-- ==================== КРАФТ ==================== -->
-    <section class="panel" id="panel-craft" aria-labelledby="craft-title" hidden>
+    <!-- ПАНЕЛЬ 3: КРАФТ -->
+    <section class="panel" id="panel-craft" hidden>
       <article class="card">
-        <h2 id="craft-title">👨‍🍳 Собери пиццу</h2>
-        <p class="hint">База (🫓 тесто + 🥫 соус + 🥓 колбаса) у тебя есть всегда. Собирай топпинги!</p>
+        <h2>👨‍🍳 Собери пиццу</h2>
+        <p class="hint">Тесто (база) всегда бесплатно. Выбирай остальные ингредиенты!</p>
 
         <ol class="craft-steps">
           <li class="craft-step">
-            <h3>1. База (всегда есть)</h3>
-            <ul class="recipe" id="recipeBase"></ul>
-          </li>
-          <li class="craft-step">
-            <h3>2. Топпинги (по желанию — чем больше, тем дороже)</h3>
+            <h3>Ингредиенты в пицце</h3>
             <ul class="recipe" id="recipeToppings"></ul>
           </li>
         </ol>
 
         <dl class="craft-price">
           <dt>Цена пиццы:</dt>
-          <dd><data id="craftPrice" value="5">5</data> 🍕</dd>
-          <dt class="hint" id="craftBreakdown">базовая пицца — 5 🍕</dt>
+          <dd><data id="craftPrice" value="0">0</data> 🍕</dd>
+          <dt class="hint" id="craftBreakdown">Ничего не выбрано</dt>
         </dl>
 
         <output class="craft-result" id="craftResult" aria-live="polite"></output>
@@ -92,48 +99,76 @@
 
         <section class="pizza-gallery" aria-labelledby="gallery-title">
           <h3 id="gallery-title">Твои пиццы (<output id="pizzasMadeCount">0</output>)</h3>
-          <ul class="gallery" id="pizzaGallery">
-            <li class="empty">Пока пусто... собери первую пиццу!</li>
-          </ul>
+          <ul class="gallery" id="pizzaGallery"></ul>
         </section>
       </article>
     </section>
 
-    <!-- ==================== МАГАЗИН ==================== -->
-    <section class="panel" id="panel-shop" aria-labelledby="shop-title" hidden>
+    <!-- ПАНЕЛЬ 4: МАГАЗИН -->
+    <section class="panel" id="panel-shop" hidden>
       <article class="card">
-        <h2 id="shop-title">🛒 Магазин топпингов</h2>
-        <p class="hint">Покупай топпинги за монеты.</p>
-
+        <h2>🛒 Магазин ингредиентов</h2>
+        <p class="hint">Покупай соусы и топпинги за монеты.</p>
         <ul class="shop-grid" id="shopGrid"></ul>
-
+        
         <aside class="exchange">
-          <h3>♻️ Обмен пицц на топпинги</h3>
-          <p class="hint">Каждая пицца = <strong>1 случайный топпинг</strong></p>
-          <button id="exchangeBtn" class="big-btn" type="button">♻️ ОБМЕНЯТЬ ВСЕ ПИЦЦЫ</button>
+          <h3>💰 Продажа пицц</h3>
+          <p class="hint">Продай испеченные пиццы и получи монеты на баланс.</p>
+          <button id="sellPizzasBtn" class="big-btn" type="button">💰 ПРОДАТЬ ВСЕ ПИЦЦЫ</button>
         </aside>
       </article>
     </section>
 
-    <!-- ==================== ИНВЕНТАРЬ ==================== -->
-    <section class="panel" id="panel-inventory" aria-labelledby="inv-title" hidden>
+    <!-- ПАНЕЛЬ 5: ИНВЕНТАРЬ -->
+    <section class="panel" id="panel-inventory" hidden>
       <article class="card">
-        <h2 id="inv-title">🎒 Инвентарь</h2>
-        <p class="hint">Топпинги, которые у тебя есть. Продажа за цену −2 🍕.</p>
-
+        <h2>🎒 Инвентарь</h2>
+        <p class="hint">Топпинги и соусы. Продажа за цену −2 🍕.</p>
         <ul class="inv-grid" id="invGrid"></ul>
-
         <footer class="inv-actions">
           <button id="sellAllBtn" class="big-btn" type="button">💰 ПРОДАТЬ ВСЁ</button>
-          <output class="hint" id="sellAllHint" aria-live="polite"></output>
+          <output class="hint" id="sellAllHint"></output>
         </footer>
       </article>
     </section>
 
-    <!-- ==================== РЕКОРДЫ ==================== -->
-    <section class="panel" id="panel-records" aria-labelledby="records-title" hidden>
+    <!-- ПАНЕЛЬ 6: МИНИ-ИГРЫ -->
+    <section class="panel" id="panel-minigames" hidden>
+      <div class="mini-games-grid">
+        
+        <!-- Игра 1: Поймай пиццу -->
+        <article class="card mini-game">
+          <h2>🍕 Поймай пиццу</h2>
+          <p class="hint">Успей кликнуть по пицце за 15 секунд!</p>
+          <div class="game-hud">
+            <span>Время: <b id="tapTime">15</b>с</span>
+            <span>Счет: <b id="tapScore">0</b></span>
+          </div>
+          <div class="tap-grid" id="tapGrid">
+            <!-- Сюда будут генерироваться ячейки -->
+          </div>
+          <button id="startTapGameBtn" class="big-btn" type="button">▶ НАЧАТЬ</button>
+        </article>
+
+        <!-- Игра 2: Точный бросок -->
+        <article class="card mini-game">
+          <h2>🎯 Точный бросок</h2>
+          <p class="hint">Останови стрелку в зеленой зоне!</p>
+          <div class="bar-container">
+            <div class="bar-zone" id="barZone"></div>
+            <div class="bar-pointer" id="barPointer"></div>
+          </div>
+          <output class="craft-result" id="barResult">Жми «Бросок», чтобы начать</output>
+          <button id="throwBarBtn" class="big-btn" type="button">🎯 БРОСОК</button>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ПАНЕЛЬ 7: РЕКОРДЫ -->
+    <section class="panel" id="panel-records" hidden>
       <article class="card">
-        <h2 id="records-title">🏆 Рекорды</h2>
+        <h2>🏆 Рекорды</h2>
         <dl class="records" id="records"></dl>
         <button id="resetRecordsBtn" class="small-btn" type="button">🗑️ Сбросить всё</button>
       </article>
@@ -144,5 +179,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-    </main>
-    
